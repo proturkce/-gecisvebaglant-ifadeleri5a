@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>5. Sınıf Geçiş ve Bağlantı İfadeleri Sınavı</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #ff758c 100%);
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      color: #2d3436;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1000;
+    }
+
+    /* Ana Kapsayıcı: Telefonda tam ekran, bilgisayarda ortalanmış kart */
+    .app-container {
+      width: 100%;
+      max-width: 600px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      min-height: 100dvh;
+      position: relative;
+      z-index: 10;
+    }
+
+    @media (min-width: 620px) {
+      body {
+        padding: 16px;
+        align-items: center;
+      }
+      .app-container {
+        min-height: auto;
+        border-radius: 22px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+        overflow: hidden;
+        border: 3px solid rgba(255, 255, 255, 0.85);
+      }
+    }
+
+    /* Üst Çubuk */
+    .top-bar {
+      background: linear-gradient(90deg, #4facfe 0%, #00b894 100%);
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      font-weight: 800;
+      font-size: 13.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .audio-controls {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .audio-btn {
+      background: rgba(255, 255, 255, 0.25);
+      border: 1.5px solid rgba(255, 255, 255, 0.8);
+      color: #fff;
+      padding: 4px 9px;
+      border-radius: 16px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .audio-btn.off {
+      background: rgba(0, 0, 0, 0.2);
+      opacity: 0.75;
+    }
+
+    /* Ekranlar */
+    .screen {
+      padding: 12px;
+      display: none;
+      flex: 1;
+      flex-direction: column;
+    }
+
+    .screen.active {
+      display: flex;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* 1. BAŞLANGIÇ EKRANI */
+    .start-hero {
+      text-align: center;
+      margin: auto 0;
+      padding: 8px 4px;
+    }
+
+    .hero-emoji {
+      font-size: 52px;
+      margin-bottom: 6px;
+      display: inline-block;
+      animation: bounce 2s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .start-hero h1 {
+      font-size: 22px;
+      color: #4834d4;
+      margin-bottom: 6px;
+      line-height: 1.25;
+    }
+
+    .start-hero p {
+      font-size: 14px;
+      color: #636e72;
+      margin-bottom: 16px;
+      line-height: 1.4;
+    }
+
+    .info-badges {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .badge-item {
+      padding: 9px 8px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .b-blue { background: #e3f2fd; color: #1565c0; }
+    .b-green { background: #e8f5e9; color: #2e7d32; }
+    .b-purple { background: #f3e5f5; color: #7b1fa2; }
+    .b-orange { background: #fff3e0; color: #e65100; }
+
+    .name-input-box {
+      margin-bottom: 16px;
+    }
+
+    .name-input-box input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 2.5px solid #dfe6e9;
+      font-size: 15px;
+      text-align: center;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .name-input-box input:focus {
+      border-color: #6c5ce7;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, #ff6b6b, #ff8e53);
+      color: #fff;
+      border: none;
+      padding: 13px 20px;
+      font-size: 16.5px;
+      font-weight: 800;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 5px 15px rgba(255, 107, 107, 0.35);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    /* 2. SINAV EKRANI */
+    .quiz-stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .stat-pill {
+      padding: 4px 9px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 12px;
+    }
+
+    .pill-q { background: #ede7f6; color: #5e35b1; }
+    .pill-score { background: #fff8e1; color: #f57f17; border: 1.5px solid #ffe082; }
+    .pill-streak { background: #ffebee; color: #d32f2f; }
+
+    .progress-wrapper {
+      background: #eceff1;
+      height: 8px;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 5%;
+      background: linear-gradient(90deg, #00b894, #00cec9, #0984e3);
+      border-radius: 10px;
+      transition: width 0.35s ease;
+    }
+
+    .question-box {
+      background: #f8f9fd;
+      border: 2px solid #e3e8f8;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    .question-tag {
+      display: inline-block;
+      background: #6c5ce7;
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 10px;
+      margin-bottom: 4px;
+    }
+
+    .question-text {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #2d3436;
+      line-height: 1.35;
+      white-space: pre-line;
+    }
+
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    .option-btn {
+      background: #ffffff;
+      border: 2px solid #dfe6e9;
+      border-radius: 11px;
+      padding: 8px 10px;
+      text-align: left;
+      font-size: 14px;
+      font-weight: 600;
+      color: #2d3436;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      box-shadow: 0 2px 0 #dfe6e9;
+      transition: transform 0.1s;
+    }
+
+    .option-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    .option-letter {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 12.5px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .l-0 { background: #ff7675; }
+    .l-1 { background: #00b894; }
+    .l-2 { background: #0984e3; }
+    .l-3 { background: #fdcb6e; color: #2d3436; }
+
+    .option-btn.correct {
+      background: #d4edda;
+      border-color: #00b894;
+      color: #155724;
+      box-shadow: 0 2px 0 #00b894;
+    }
+
+    .option-btn.wrong {
+      background: #f8d7da;
+      border-color: #ff7675;
+      color: #721c24;
+      box-shadow: 0 2px 0 #ff7675;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    /* ŞIKLARIN ALTINDA AÇILAN DÖNÜT ALANI (SEÇENEKLERİ KAPATMAZ!) */
+    .inline-feedback {
+      display: none;
+      margin-top: 2px;
+      animation: popIn 0.28s cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+
+    .inline-feedback.active {
+      display: block;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Doğruysa yeşil kutu */
+    .ok-box {
+      background: #e8f8f5;
+      border: 2px solid #00b894;
+      border-radius: 13px;
+      padding: 10px 12px;
+      margin-bottom: 9px;
+    }
+
+    .ok-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #00796b;
+      margin-bottom: 2px;
+    }
+
+    .ok-desc {
+      font-size: 13px;
+      color: #2d3436;
+      line-height: 1.35;
+    }
+
+    /* Yanlışsa Hayvan Dost + Konuşma Baloncuğu */
+    .mascot-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      margin-bottom: 9px;
+    }
+
+    .mascot-avatar-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 66px;
+      flex-shrink: 0;
+    }
+
+    .mascot-circle {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: 3px solid #00b894;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      transition: transform 0.2s;
+    }
+
+    .mascot-circle.talking {
+      animation: talkingBounce 0.35s infinite alternate ease-in-out;
+      box-shadow: 0 0 0 4px rgba(0, 184, 148, 0.25);
+    }
+
+    @keyframes talkingBounce {
+      0% { transform: scale(1) rotate(-4deg); }
+      100% { transform: scale(1.08) rotate(4deg); }
+    }
+
+    .mascot-name-tag {
+      margin-top: 4px;
+      color: #fff;
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 2px 5px;
+      border-radius: 8px;
+      text-align: center;
+      line-height: 1.15;
+    }
+
+    .speech-bubble {
+      position: relative;
+      background: #fff9f9;
+      border: 2px solid #ff7675;
+      border-radius: 13px;
+      padding: 9px 10px;
+      flex: 1;
+      box-shadow: 0 4px 12px rgba(255, 118, 117, 0.14);
+    }
+
+    .speech-bubble::before {
+      content: "";
+      position: absolute;
+      left: -10px;
+      top: 16px;
+      border-width: 6px 10px 6px 0;
+      border-style: solid;
+      border-color: transparent #ff7675 transparent transparent;
+    }
+
+    .speech-bubble::after {
+      content: "";
+      position: absolute;
+      left: -7px;
+      top: 18px;
+      border-width: 4px 8px 4px 0;
+      border-style: solid;
+      border-color: transparent #fff9f9 transparent transparent;
+    }
+
+    .bubble-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .bubble-intro {
+      font-size: 12px;
+      font-weight: 800;
+      color: #d63031;
+      line-height: 1.25;
+    }
+
+    .replay-voice-btn {
+      background: #ffeaa7;
+      border: 1.5px solid #fdcb6e;
+      color: #2d3436;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 8px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .replay-voice-btn:active {
+      transform: scale(0.94);
+    }
+
+    .bubble-correct-pill {
+      display: inline-block;
+      background: #d4edda;
+      color: #155724;
+      border: 1.5px solid #00b894;
+      padding: 3px 7px;
+      border-radius: 7px;
+      font-weight: 800;
+      font-size: 12.5px;
+      margin-bottom: 4px;
+    }
+
+    .bubble-reason {
+      font-size: 12px;
+      color: #2d3436;
+      line-height: 1.35;
+    }
+
+    .btn-next {
+      width: 100%;
+      background: linear-gradient(135deg, #6c5ce7, #8e44ad);
+      color: #fff;
+      border: none;
+      padding: 11px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(108, 92, 231, 0.3);
+    }
+
+    .btn-next.ok-btn {
+      background: linear-gradient(135deg, #00b894, #00997a);
+      box-shadow: 0 4px 10px rgba(0, 184, 148, 0.3);
+    }
+
+    /* 3. SONUÇ EKRANI */
+    .result-wrap {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      justify-content: space-between;
+    }
+
+    .result-header {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .result-badge { font-size: 46px; }
+    .result-header h2 { font-size: 19px; color: #2d3436; margin: 4px 0; }
+
+    .result-score-circle {
+      width: 104px;
+      height: 104px;
+      margin: 10px auto;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #6c5ce7, #00b894);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 8px 20px rgba(108, 92, 231, 0.3);
+    }
+
+    .result-score-circle span { font-size: 32px; font-weight: 900; line-height: 1; }
+    .result-score-circle small { font-size: 11px; font-weight: 700; }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .res-box {
+      padding: 9px 4px;
+      border-radius: 10px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 12.5px;
+    }
+
+    .res-dogru { background: #e8f8f5; color: #00896b; }
+    .res-yanlis { background: #fff0f0; color: #d63031; }
+    .res-oran { background: #eef6ff; color: #0984e3; }
+
+    .review-list {
+      max-height: 170px;
+      overflow-y: auto;
+      background: #f9fafc;
+      border: 1.5px solid #eceff1;
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+    }
+
+    .review-item {
+      padding: 7px 0;
+      border-bottom: 1px dashed #cfd8dc;
+    }
+
+    .review-item:last-child { border-bottom: none; }
+  </style>
+</head>
+<body>
+
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="app-container">
+    <!-- Üst Bar -->
+    <div class="top-bar">
+      <div class="brand">🌉 5. Sınıf Bağlantı İfadeleri</div>
+      <div class="audio-controls">
+        <button id="music-toggle" class="audio-btn" onclick="toggleMusic()">🎵 Müzik</button>
+        <button id="sfx-toggle" class="audio-btn" onclick="toggleSFX()">🔊 Ses</button>
+      </div>
+    </div>
+
+    <!-- 1. BAŞLANGIÇ EKRANI -->
+    <div id="start-screen" class="screen active">
+      <div class="start-hero">
+        <div class="hero-emoji">🐢</div>
+        <h1>Geçiş ve Bağlantı İfadeleri Testi</h1>
+        <p>Cümleler arasındaki köprüleri kurmaya hazır mısın? Yanlış yaparsan sevimli dostlarımız <strong>sesli olarak</strong> sana doğrusunu anlatacak!</p>
+
+        <div class="info-badges">
+          <div class="badge-item b-blue">📝 20 Soru</div>
+          <div class="badge-item b-green">⭐ Her Soru 5 Puan</div>
+          <div class="badge-item b-purple">🗣️ Sesli Hayvanlar</div>
+          <div class="badge-item b-orange">🎵 Müzikli Sınav</div>
+        </div>
+
+        <div class="name-input-box">
+          <input type="text" id="student-name" placeholder="Adın Soyadın (İsteğe Bağlı)" maxlength="35" />
+        </div>
+
+        <button class="btn-primary" onclick="startQuiz()">🎮 Sınava Başla!</button>
+      </div>
+    </div>
+
+    <!-- 2. SINAV EKRANI -->
+    <div id="quiz-screen" class="screen">
+      <div class="quiz-stats">
+        <div class="stat-pill pill-q" id="q-counter">Soru 1/20</div>
+        <div class="stat-pill pill-streak" id="streak-counter">🔥 Seri: 0</div>
+        <div class="stat-pill pill-score" id="score-counter">🏆 0 Puan</div>
+      </div>
+
+      <div class="progress-wrapper">
+        <div class="progress-fill" id="progress-bar"></div>
+      </div>
+
+      <div class="question-box">
+        <span class="question-tag" id="q-topic">Konu</span>
+        <div class="question-text" id="q-text">Soru yükleniyor...</div>
+      </div>
+
+      <div class="options-grid" id="options-container"></div>
+
+      <!-- ŞIKLARIN ALTINDA YER ALAN DÖNÜT ALANI (SEÇENEKLERİ KAPATMAZ) -->
+      <div id="inline-feedback" class="inline-feedback">
+        <div id="ok-box" class="ok-box" style="display:none;">
+          <div class="ok-title" id="ok-title"></div>
+          <div class="ok-desc" id="ok-desc"></div>
+        </div>
+
+        <div id="no-box" class="mascot-row" style="display:none;">
+          <div class="mascot-avatar-wrap">
+            <div class="mascot-circle" id="mascot-emoji">🐢</div>
+            <div class="mascot-name-tag" id="mascot-name">Kaplumbağa Tosbik</div>
+          </div>
+          <div class="speech-bubble">
+            <div class="bubble-header">
+              <div class="bubble-intro" id="bubble-intro"></div>
+              <button type="button" id="replay-voice-btn" class="replay-voice-btn" onclick="replayMascotSpeech()">🔊 Dinle</button>
+            </div>
+            <div class="bubble-correct-pill" id="bubble-correct"></div>
+            <div class="bubble-reason" id="bubble-reason"></div>
+          </div>
+        </div>
+
+        <button class="btn-next" id="next-btn" onclick="nextQuestion()">Sonraki Soru ➡️</button>
+      </div>
+    </div>
+
+    <!-- 3. SONUÇ EKRANI -->
+    <div id="result-screen" class="screen">
+      <div class="result-wrap">
+        <div>
+          <div class="result-header">
+            <div class="result-badge" id="res-emoji">🏆</div>
+            <h2 id="res-title">Tebrikler!</h2>
+            <p id="res-student" style="color:#636e72; font-size:13px; font-weight:600;"></p>
+
+            <div class="result-score-circle">
+              <span id="res-score">100</span>
+              <small>PUAN</small>
+            </div>
+          </div>
+
+          <div class="result-grid">
+            <div class="res-box res-dogru">✅ Doğru: <span id="res-correct">0</span></div>
+            <div class="res-box res-yanlis">❌ Yanlış: <span id="res-wrong">0</span></div>
+            <div class="res-box res-oran">🎯 %<span id="res-percent">0</span></div>
+          </div>
+
+          <div id="review-section" style="display:none;">
+            <h4 style="margin-bottom:6px; font-size:13px; color:#d63031;">📌 Yanlış Yapılan Sorular:</h4>
+            <div class="review-list" id="review-list"></div>
+          </div>
+        </div>
+
+        <button class="btn-primary" onclick="restartQuiz()">🔄 Sınavı Yeniden Çöz</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // SESLİ YARDIMCI HAYVAN DOSTLARIMIZ
+    // ==========================================
+    const mascots = [
+      {
+        emoji: "🐢",
+        name: "Kaplumbağa Tosbik",
+        bg: "#e8f8f5",
+        border: "#00b894",
+        tagBg: "#00b894",
+        intro: "Yavaş ama emin adımlarla öğrenelim:",
+        pitch: 0.95,
+        rate: 0.98
+      },
+      {
+        emoji: "🦉",
+        name: "Baykuş Hoot",
+        bg: "#f3e5f5",
+        border: "#8e44ad",
+        tagBg: "#8e44ad",
+        intro: "Minik bir detay kaçmış! Bak doğrusu:",
+        pitch: 0.9,
+        rate: 1.0
+      },
+      {
+        emoji: "🦊",
+        name: "Tilki Pıtır",
+        bg: "#fff3e0",
+        border: "#e67e22",
+        tagBg: "#e67e22",
+        intro: "Çok yaklaşmıştın! Gel sebebine bakalım:",
+        pitch: 1.1,
+        rate: 1.02
+      },
+      {
+        emoji: "🐰",
+        name: "Tavşan Pamuk",
+        bg: "#fce4ec",
+        border: "#e84393",
+        tagBg: "#e84393",
+        intro: "Hop! Hemen doğru cevaba zıplayalım:",
+        pitch: 1.2,
+        rate: 1.04
+      },
+      {
+        emoji: "🐼",
+        name: "Panda Badem",
+        bg: "#e3f2fd",
+        border: "#0984e3",
+        tagBg: "#0984e3",
+        intro: "Hiç üzülme! İşte doğru cevap ve nedeni:",
+        pitch: 1.0,
+        rate: 0.98
+      }
+    ];
+
+    // ==========================================
+    // 20 SORULUK SORU HAVUZU (5. SINIF)
+    // ==========================================
+    const questions = [
+      {
+        topic: "Yön Değiştiren İfadeler",
+        q: "Çok hızlı koştum .......... otobüse yine de yetişemedim.\nBoşluğa hangisi gelmelidir?",
+        options: ["çünkü", "fakat", "kısacası", "örneğin"],
+        answer: 1,
+        tip: "Olumlu durumdan (koştum) olumsuz duruma (yetişemedim) geçildiği için 'fakat' gelmelidir."
+      },
+      {
+        topic: "Örneklendirme",
+        q: "Aşağıdakilerden hangisi bir düşünceyi ÖRNEKLENDİRMEK için kullanılır?",
+        options: ["mesela", "oysaki", "buna rağmen", "sonuç olarak"],
+        answer: 0,
+        tip: "'Mesela' ve 'örneğin' sözcükleri bir düşünceye örnek vermek için kullanılır."
+      },
+      {
+        topic: "Destekleyici İfadeler",
+        q: "Kış mevsimini çok severim, .......... kar topu oynamaya bayılırım.\nBoşluğa hangisi getirilmelidir?",
+        options: ["ancak", "lakin", "özellikle", "buna rağmen"],
+        answer: 2,
+        tip: "Sevilen bir durumun içinden özel bir kısmı vurgulamak için 'özellikle' kullanılır."
+      },
+      {
+        topic: "Yön Değiştiren İfadeler",
+        q: "Hangisinde düşüncenin yönünü değiştiren bir ifade kullanılmıştır?",
+        options: [
+          "Ödevimi bitirdim, böylece oynayabilirim.",
+          "Seni çok bekledim oysaki sen gelmedin.",
+          "Meyvelerden özellikle elmayı severim.",
+          "Soğuktu, bu yüzden montumu giydim."
+        ],
+        answer: 1,
+        tip: "'Oysaki' sözcüğü beklenen durumun tersinin gerçekleştiğini bildirir."
+      },
+      {
+        topic: "Özetleyen İfadeler",
+        q: ".......... sağlıklı yaşamak için düzenli spor yapmalı ve dengeli beslenmeliyiz.\nKonuşmanın sonunda özet yapan biri hangisini seçmelidir?",
+        options: ["Kısacası", "Mesela", "Fakat", "Çünkü"],
+        answer: 0,
+        tip: "Anlatılanları toparlamak ve özetlemek için 'Kısacası' veya 'Özetle' kullanılır."
+      },
+      {
+        topic: "Püf Nokta: Ancak",
+        q: "Hangi cümledeki 'ancak' kelimesi geçiş ve bağlantı ifadesi DEĞİLDİR?",
+        options: [
+          "Dışarı çıkabilirsin ancak kalın giyinmelisin.",
+          "Çok aradık ancak kitabımızı bulamadık.",
+          "Bu ağır kutuyu ancak iki kişi taşıyabilir.",
+          "Yemek güzeldi ancak biraz tuzluydu."
+        ],
+        answer: 2,
+        tip: "C şıkkında 'ancak' sadece anlamındadır. Yerine 'ama' veya 'fakat' gelmiyorsa geçiş ifadesi değildir."
+      },
+      {
+        topic: "Destekleyici İfadeler",
+        q: "Kitap okumayı seviyorum; .......... macera romanları elimden hiç düşmez.\nBoşluğa hangisi gelmelidir?",
+        options: ["ne var ki", "özellikle", "halbuki", "buna rağmen"],
+        answer: 1,
+        tip: "Kitap sevgisini macera romanları üzerinden desteklediği için 'özellikle' gelmelidir."
+      },
+      {
+        topic: "Seçenek Bildirenler",
+        q: "Aşağıdaki cümlelerin hangisinde SEÇENEK bildiren bir ifade vardır?",
+        options: [
+          "Tatilde İzmir'e ya da Antalya'ya gideceğiz.",
+          "Yağmur yağdığı için piknik iptal oldu.",
+          "Özetle, bu yıl çok başarılı geçti.",
+          "Hava güneşliydi ama rüzgar esiyordu."
+        ],
+        answer: 0,
+        tip: "'Ya da' ifadesi iki seçenekten birinin seçileceğini bildirir."
+      },
+      {
+        topic: "Yön Değiştiren İfadeler",
+        q: "Arkadaşım bana söz vermişti .......... sözünü tutmadı.\nBoş bırakılan yere hangisi GETİRİLEMEZ?",
+        options: ["ama", "lakin", "çünkü", "ne var ki"],
+        answer: 2,
+        tip: "İki durum birbiriyle zıttır. 'Çünkü' neden-sonuç bildirir, bu cümleye uymaz."
+      },
+      {
+        topic: "Sebep Bildirenler",
+        q: "Bugün okula gidemedim .......... çok hastaydım.\nSebep bildiren ifade hangisi olmalıdır?",
+        options: ["çünkü", "özetle", "üstelik", "veya"],
+        answer: 0,
+        tip: "Okula gidememesinin nedenini açıkladığı için 'çünkü' gelmelidir."
+      },
+      {
+        topic: "Püf Nokta: Yalnız",
+        q: "Hangi cümledeki 'yalnız' sözcüğü 'ama, fakat' anlamında kullanılmıştır?",
+        options: [
+          "Evde bütün gün yalnız kaldım.",
+          "Bu soruyu sınıfımızda yalnız Ali çözebilir.",
+          "Seninle gelirim yalnız fazla kalamam.",
+          "Ormanda yalnız yürümeyi severim."
+        ],
+        answer: 2,
+        tip: "'Seninle gelirim AMA fazla kalamam' diyebildiğimiz için C şıkkındaki 'yalnız' bağlantı ifadesidir."
+      },
+      {
+        topic: "Örneklendirme",
+        q: "Sağlıklı beslenmek için sebze yemeliyiz. .......... brokoli ve ıspanak çok faydalıdır.\nBoşluğa hangisi gelmelidir?",
+        options: ["Kısacası", "Örneğin", "Buna rağmen", "Oysa"],
+        answer: 1,
+        tip: "Sebzelere örnek verildiği için boşluğa 'Örneğin' ifadesi gelmelidir."
+      },
+      {
+        topic: "Özetleyen İfadeler",
+        q: "Aşağıdakilerden hangisi özetleyen ve sonuç bildiren ifadelerden biri DEĞİLDİR?",
+        options: ["Sonuç olarak", "Kısacası", "Özetle", "Açıkçası"],
+        answer: 3,
+        tip: "'Açıkçası' bir düşünceyi netleştiren ve açıklayan ifadedir, özetleme yapmaz."
+      },
+      {
+        topic: "Yön Değiştiren İfadeler",
+        q: "Çok yorulmuştu .......... yine de arkadaşlarına yardım etti.\nBoşluğa hangisi gelmelidir?",
+        options: ["buna rağmen", "bu yüzden", "kısacası", "örneğin"],
+        answer: 0,
+        tip: "Yorulmasına karşın yardım etmesi zıt bir durumdur; 'buna rağmen' tam uyar."
+      },
+      {
+        topic: "Sonuç Bildirenler",
+        q: "Geri dönüşüm kutularını kullandık, .......... çevremizi temiz tutmuş olduk.\nBoşluğa hangisi gelmelidir?",
+        options: ["böylece", "halbuki", "oysa", "fakat"],
+        answer: 0,
+        tip: "Yapılan eylemin güzel sonucunu bağlamak için 'böylece' kullanılır."
+      },
+      {
+        topic: "Püf Nokta: Yazım",
+        q: "Hangisinde geçiş ve bağlantı ifadesinin YAZIMINDA yanlışlık yapılmıştır?",
+        options: [
+          "Çok çalıştım oysaki sınav ertelenmiş.",
+          "Seni bekledim halbuki gelmemişsin.",
+          "Pikniğe gidecektik ne varki yağmur yağdı.",
+          "Eve erken gittim çünkü uykum vardı."
+        ],
+        answer: 2,
+        tip: "'Oysaki, halbuki, çünkü' bitişik yazılırken; 'ne var ki' ayrı yazılır."
+      },
+      {
+        topic: "Destekleyici ve Ekleme",
+        q: "Babam bizi sinemaya götürecek, .......... sonrasında dondurma ısmarlayacak.\nEk bilgi veren ifade hangisidir?",
+        options: ["üstelik", "fakat", "oysaki", "lakin"],
+        answer: 0,
+        tip: "Güzel bir habere başka güzel bir ekleme yapıldığı için 'üstelik' gelmelidir."
+      },
+      {
+        topic: "Açıklayıcı İfadeler",
+        q: "Yaptığım resmi pek beğenmedim; .........., renkler biraz soluk kalmış.\nBoşluğa hangisi getirilmelidir?",
+        options: ["açıkçası", "buna rağmen", "böylece", "veya"],
+        answer: 0,
+        tip: "Neden beğenmediğini içtenlikle açıklarken 'açıkçası' kullanılır."
+      },
+      {
+        topic: "Yön Değiştiren İfadeler",
+        q: "Hangisinde OLUMLU bir durumdan OLUMSUZ bir duruma geçiş yapılmıştır?",
+        options: [
+          "Manavdan elma, muz, ayrıca çilek aldık.",
+          "Hava çok sıcaktı, bu nedenle gölgeye oturduk.",
+          "Bisikletim çok güzel ama freni ses çıkarıyor.",
+          "Son olarak birinci olanları tebrik ettik."
+        ],
+        answer: 2,
+        tip: "Bisiklet güzel yani olumlu, ama freni ses çıkarıyor yani olumsuz şeklinde yön değişimi vardır."
+      },
+      {
+        topic: "Paragrafta Akış",
+        q: "(1) Planlı çalışmak başarıyı getirir.\n(2) Her gün düzenli ders tekrarı yapmalıyız.\n(3) .......... yanlışlarımızı kontrol etmeliyiz.\n(4) Sonuç olarak hedefimize ulaşırız.\n3. cümlenin başına hangisi gelmelidir?",
+        options: ["Ayrıca", "Oysa", "Ne var ki", "Ama"],
+        answer: 0,
+        tip: "Önerilere ek bir madde daha eklendiği için 'Ayrıca' ifadesi getirilmelidir."
+      }
+    ];
+
+    // ==========================================
+    // MÜZİK, SES EFEKTİ VE TÜRKÇE KONUŞMA MOTORU
+    // ==========================================
+    let audioCtx = null;
+    let musicEnabled = true;
+    let sfxEnabled = true;
+    let musicTimer = null;
+    let noteIndex = 0;
+    let isSpeaking = false;
+    let speechSafetyTimer = null;
+    let lastSpeechPayload = null;
+    let trVoice = null;
+
+    const melody = [
+      523.25, 659.25, 783.99, 659.25,
+      587.33, 698.46, 880.00, 698.46,
+      523.25, 659.25, 783.99, 1046.50,
+      783.99, 659.25, 587.33, 523.25
+    ];
+
+    function loadTurkishVoice() {
+      if (!('speechSynthesis' in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      if (voices && voices.length > 0) {
+        trVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('tr')) || null;
+      }
+    }
+
+    if ('speechSynthesis' in window) {
+      loadTurkishVoice();
+      if (typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+        window.speechSynthesis.onvoiceschanged = loadTurkishVoice;
+      }
+    }
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playTone(freq, duration, type = 'sine', volume = 0.08, delay = 0) {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(volume, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    function startBackgroundMusic() {
+      stopBackgroundMusic();
+      if (!musicEnabled) return;
+      initAudio();
+      musicTimer = setInterval(() => {
+        if (!musicEnabled || !audioCtx || isSpeaking) return;
+        playTone(melody[noteIndex % melody.length], 0.35, 'triangle', 0.03);
+        noteIndex++;
+      }, 420);
+    }
+
+    function stopBackgroundMusic() {
+      if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+    }
+
+    function stopSpeech() {
+      if (speechSafetyTimer) { clearTimeout(speechSafetyTimer); speechSafetyTimer = null; }
+      isSpeaking = false;
+      const circleEl = document.getElementById('mascot-emoji');
+      if (circleEl) circleEl.classList.remove('talking');
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+    }
+
+    function speakMascot(mascot, text) {
+      lastSpeechPayload = { mascot, text };
+      if (!sfxEnabled || !('speechSynthesis' in window)) return;
+
+      try {
+        stopSpeech();
+        loadTurkishVoice();
+
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'tr-TR';
+        if (trVoice) utter.voice = trVoice;
+        utter.pitch = mascot.pitch || 1.0;
+        utter.rate = mascot.rate || 1.0;
+        utter.volume = 1.0;
+
+        const circleEl = document.getElementById('mascot-emoji');
+
+        utter.onstart = () => {
+          isSpeaking = true;
+          if (circleEl) circleEl.classList.add('talking');
+        };
+        utter.onend = () => {
+          isSpeaking = false;
+          if (circleEl) circleEl.classList.remove('talking');
+          if (speechSafetyTimer) clearTimeout(speechSafetyTimer);
+        };
+        utter.onerror = () => {
+          isSpeaking = false;
+          if (circleEl) circleEl.classList.remove('talking');
+          if (speechSafetyTimer) clearTimeout(speechSafetyTimer);
+        };
+
+        isSpeaking = true;
+        if (circleEl) circleEl.classList.add('talking');
+        window.speechSynthesis.speak(utter);
+
+        speechSafetyTimer = setTimeout(() => {
+          isSpeaking = false;
+          if (circleEl) circleEl.classList.remove('talking');
+        }, 12000);
+      } catch (e) {
+        isSpeaking = false;
+      }
+    }
+
+    function replayMascotSpeech() {
+      if (!lastSpeechPayload) return;
+      if (!sfxEnabled) toggleSFX();
+      speakMascot(lastSpeechPayload.mascot, lastSpeechPayload.text);
+    }
+
+    function toggleMusic() {
+      initAudio();
+      musicEnabled = !musicEnabled;
+      const btn = document.getElementById('music-toggle');
+      btn.textContent = musicEnabled ? "🎵 Müzik" : "🔇 Kapalı";
+      btn.classList.toggle('off', !musicEnabled);
+      if (musicEnabled && document.getElementById('quiz-screen').classList.contains('active')) {
+        startBackgroundMusic();
+      } else {
+        stopBackgroundMusic();
+      }
+    }
+
+    function toggleSFX() {
+      initAudio();
+      sfxEnabled = !sfxEnabled;
+      const btn = document.getElementById('sfx-toggle');
+      btn.textContent = sfxEnabled ? "🔊 Ses" : "🔈 Kapalı";
+      btn.classList.toggle('off', !sfxEnabled);
+      if (!sfxEnabled) stopSpeech();
+    }
+
+    function playCorrectSound() {
+      if (!sfxEnabled) return;
+      initAudio();
+      playTone(523.25, 0.14, 'sine', 0.13, 0);
+      playTone(659.25, 0.14, 'sine', 0.13, 0.09);
+      playTone(783.99, 0.25, 'sine', 0.15, 0.18);
+    }
+
+    function playWrongSound() {
+      if (!sfxEnabled) return;
+      initAudio();
+      playTone(260, 0.15, 'sawtooth', 0.05, 0);
+      playTone(210, 0.20, 'sawtooth', 0.05, 0.12);
+    }
+
+    function playFanfareSound() {
+      if (!sfxEnabled) return;
+      initAudio();
+      [523.25, 659.25, 783.99, 1046.50].forEach((n, idx) => {
+        playTone(n, 0.3, 'triangle', 0.14, idx * 0.12);
+      });
+    }
+
+    // ==========================================
+    // SINAV MANTIĞI
+    // ==========================================
+    let currentIdx = 0;
+    let score = 0;
+    let correctCount = 0;
+    let streak = 0;
+    let answered = false;
+    let wrongLog = [];
+    let wrongMascotIndex = 0;
+    let studentName = "";
+    const letters = ['A', 'B', 'C', 'D'];
+
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    function startQuiz() {
+      initAudio();
+      loadTurkishVoice();
+      studentName = document.getElementById('student-name').value.trim() || "Şampiyon Öğrenci";
+      currentIdx = 0;
+      score = 0;
+      correctCount = 0;
+      streak = 0;
+      wrongLog = [];
+      wrongMascotIndex = 0;
+
+      if (!('speechSynthesis' in window)) {
+        const repBtn = document.getElementById('replay-voice-btn');
+        if (repBtn) repBtn.style.display = 'none';
+      }
+
+      showScreen('quiz-screen');
+      if (musicEnabled) startBackgroundMusic();
+      playCorrectSound();
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      answered = false;
+      stopSpeech();
+      const qData = questions[currentIdx];
+
+      document.getElementById('q-counter').textContent = `Soru ${currentIdx + 1}/${questions.length}`;
+      document.getElementById('score-counter').textContent = `🏆 ${score} Puan`;
+      document.getElementById('streak-counter').textContent = `🔥 Seri: ${streak}`;
+      document.getElementById('progress-bar').style.width = `${((currentIdx + 1) / questions.length) * 100}%`;
+
+      document.getElementById('q-topic').textContent = qData.topic;
+      document.getElementById('q-text').textContent = qData.q;
+
+      document.getElementById('inline-feedback').classList.remove('active');
+      document.getElementById('ok-box').style.display = 'none';
+      document.getElementById('no-box').style.display = 'none';
+
+      const container = document.getElementById('options-container');
+      container.innerHTML = '';
+
+      qData.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerHTML = `<span class="option-letter l-${idx}">${letters[idx]}</span><span>${opt}</span>`;
+        btn.onclick = () => selectAnswer(idx, btn);
+        container.appendChild(btn);
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function selectAnswer(selectedIdx, btnElement) {
+      if (answered) return;
+      answered = true;
+
+      const qData = questions[currentIdx];
+      const allBtns = document.querySelectorAll('.option-btn');
+      allBtns.forEach(b => b.disabled = true);
+
+      const feedbackWrap = document.getElementById('inline-feedback');
+      const okBox = document.getElementById('ok-box');
+      const noBox = document.getElementById('no-box');
+      const nextBtn = document.getElementById('next-btn');
+
+      if (selectedIdx === qData.answer) {
+        btnElement.classList.add('correct');
+        score += 5;
+        correctCount++;
+        streak++;
+        playCorrectSound();
+
+        okBox.style.display = 'block';
+        noBox.style.display = 'none';
+        nextBtn.className = 'btn-next ok-btn';
+
+        document.getElementById('ok-title').textContent = streak >= 3
+          ? `🌟 Süpersin! (${streak} üst üste doğru!) +5 Puan`
+          : "✅ Harika! Doğru Cevap (+5 Puan)";
+        document.getElementById('ok-desc').textContent = qData.tip;
+      } else {
+        btnElement.classList.add('wrong');
+        allBtns[qData.answer].classList.add('correct');
+        streak = 0;
+        playWrongSound();
+
+        const mascot = mascots[wrongMascotIndex % mascots.length];
+        wrongMascotIndex++;
+
+        const circleEl = document.getElementById('mascot-emoji');
+        const nameEl = document.getElementById('mascot-name');
+        circleEl.textContent = mascot.emoji;
+        circleEl.style.backgroundColor = mascot.bg;
+        circleEl.style.borderColor = mascot.border;
+        nameEl.textContent = mascot.name;
+        nameEl.style.backgroundColor = mascot.tagBg;
+
+        const rightLetter = letters[qData.answer];
+        const rightText = qData.options[qData.answer];
+
+        document.getElementById('bubble-intro').textContent = `${mascot.emoji} ${mascot.intro}`;
+        document.getElementById('bubble-correct').textContent = `✅ Doğru Cevap: ${rightLetter}) ${rightText}`;
+        document.getElementById('bubble-reason').innerHTML = `<strong>💡 Nedeni:</strong> ${qData.tip}`;
+
+        okBox.style.display = 'none';
+        noBox.style.display = 'flex';
+        nextBtn.className = 'btn-next';
+
+        wrongLog.push({
+          num: currentIdx + 1,
+          q: qData.q.split('\n')[0],
+          right: `${rightLetter}) ${rightText}`,
+          tip: qData.tip
+        });
+
+        const spokenText = `${mascot.intro} Doğru cevap ${rightLetter} şıkkı, ${rightText}. Nedeni: ${qData.tip}`;
+        speakMascot(mascot, spokenText);
+      }
+
+      document.getElementById('score-counter').textContent = `🏆 ${score} Puan`;
+      document.getElementById('streak-counter').textContent = `🔥 Seri: ${streak}`;
+      nextBtn.textContent = (currentIdx === questions.length - 1) ? "🏁 Sonucu Gör" : "Sonraki Soru ➡️";
+
+      feedbackWrap.classList.add('active');
+      setTimeout(() => {
+        feedbackWrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 60);
+    }
+
+    function nextQuestion() {
+      stopSpeech();
+      currentIdx++;
+      if (currentIdx < questions.length) {
+        loadQuestion();
+      } else {
+        finishQuiz();
+      }
+    }
+
+    function finishQuiz() {
+      stopSpeech();
+      stopBackgroundMusic();
+      playFanfareSound();
+      showScreen('result-screen');
+
+      const wrongCount = questions.length - correctCount;
+      const percent = Math.round((correctCount / questions.length) * 100);
+
+      document.getElementById('res-score').textContent = score;
+      document.getElementById('res-correct').textContent = correctCount;
+      document.getElementById('res-wrong').textContent = wrongCount;
+      document.getElementById('res-percent').textContent = percent;
+      document.getElementById('res-student').textContent = `Öğrenci: ${studentName}`;
+
+      let emoji = "🏆", title = "Muhteşem! Bağlantı Ustasısın!";
+      if (score < 50) { emoji = "📚"; title = "Biraz Tekrarla Çok İyi Olacaksın!"; }
+      else if (score < 75) { emoji = "👍"; title = "Güzel Çaba! Devam Et!"; }
+      else if (score < 90) { emoji = "🌟"; title = "Harika İş Çıkardın!"; }
+
+      document.getElementById('res-emoji').textContent = emoji;
+      document.getElementById('res-title').textContent = title;
+
+      const reviewSection = document.getElementById('review-section');
+      const reviewList = document.getElementById('review-list');
+      if (wrongLog.length > 0) {
+        reviewSection.style.display = 'block';
+        reviewList.innerHTML = wrongLog.map(item => `
+          <div class="review-item">
+            <strong>Soru ${item.num}:</strong> ${item.q}<br/>
+            <span style="color:#00896b; font-weight:700;">Doğru: ${item.right}</span> — <small>${item.tip}</small>
+          </div>
+        `).join('');
+      } else {
+        reviewSection.style.display = 'none';
+      }
+
+      if (score >= 60) launchConfetti();
+    }
+
+    function restartQuiz() {
+      stopSpeech();
+      stopConfetti();
+      showScreen('start-screen');
+    }
+
+    // ==========================================
+    // KONFETİ ANİMASYONU
+    // ==========================================
+    let confettiPieces = [];
+    let confettiAnim = null;
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#ff7675', '#74b9ff', '#55efc4', '#ffeaa7', '#a29bfe', '#fd79a8'];
+      confettiPieces = Array.from({ length: 100 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * -canvas.height,
+        w: Math.random() * 9 + 5,
+        h: Math.random() * 5 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        speed: Math.random() * 3 + 2,
+        angle: Math.random() * Math.PI * 2
+      }));
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        confettiPieces.forEach(p => {
+          p.y += p.speed;
+          p.x += Math.sin(p.angle) * 1.2;
+          p.angle += 0.05;
+          if (p.y > canvas.height) p.y = -10;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x, p.y, p.w, p.h);
+        });
+        confettiAnim = requestAnimationFrame(draw);
+      }
+      draw();
+      setTimeout(stopConfetti, 5500);
+    }
+
+    function stopConfetti() {
+      if (confettiAnim) { cancelAnimationFrame(confettiAnim); confettiAnim = null; }
+      const canvas = document.getElementById('confetti-canvas');
+      canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+    }
+  </script>
+</body>
+</html>
